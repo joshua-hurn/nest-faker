@@ -1,0 +1,16 @@
+# docker-compose.prod.yml (Production Environment)
+version: '3.8'
+
+services:
+  api:
+    # 🔑 Extend the base configuration
+    extends:
+      file: docker-compose.yml
+      service: api
+    
+    # Override/Add prod-specific configuration:
+    ports:
+      - "80:3000"              # Map container port 3000 to standard HTTP port 80
+    command: node dist/main.js # Run the compiled production JavaScript
+    volumes: []                # Ensure no local volumes are mounted
+    restart: always            # Always restart on crash

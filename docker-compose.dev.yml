@@ -1,0 +1,17 @@
+# docker-compose.dev.yml (Development Environment)
+version: '3.8'
+
+services:
+  api:
+    # 🔑 Extend the base configuration from docker-compose.yml
+    extends:
+      file: docker-compose.yml
+      service: api
+    
+    # Override/Add dev-specific configuration:
+    ports:
+      - "3000:3000" # Expose host port
+    volumes:
+      - .:/usr/src/app       # Mount local source code for live changes
+      - /usr/src/app/node_modules # Prevent host node_modules from overwriting container's
+    command: npm run start:dev # Use the NestJS watch mode

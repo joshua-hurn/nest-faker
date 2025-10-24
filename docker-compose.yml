@@ -1,0 +1,33 @@
+# docker-compose.yml (Shared by Dev and Prod)
+version: '3.8'
+
+services:
+  # -------------------- DATABASE SERVICE (Common) --------------------
+  db:
+    image: postgres:16-alpine
+    container_name: postgres_db
+    environment:
+      # Use an env file to define these variables
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432" # Expose for host access (pgAdmin, migrations)
+    restart: unless-stopped
+
+  # -------------------- API SERVICE (Base) --------------------
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile # Use the single, multi-stage Dockerfile
+    container_name: nest_api_app
+    env_file:
+      - .env # Use the same .env for credentials
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
